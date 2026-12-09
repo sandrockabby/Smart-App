@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My medications | SMART Patient App</title>
+  <title>My active medications | SMART Patient App</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <style>
     body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 40rem; line-height: 1.4; }
@@ -15,16 +15,16 @@
 </head>
 <body>
   <main>
-    <h1>My medications</h1>
+    <h1>My active medications</h1>
     <section id="signed-out">
-      <p>Sign in as the patient to see your medications from the SMART sandbox.</p>
+      <p>Sign in as the patient to see your active medications from the SMART sandbox.</p>
       <ul>
         <li><a href="./launch.html">Sign in</a></li>
         <li><a href="./health.html">Health check</a></li>
       </ul>
     </section>
     <section id="record" hidden>
-      <p id="empty-message" hidden>No medications recorded for this patient.</p>
+      <p id="empty-message" hidden>No active medications recorded for this patient.</p>
       <ul id="medications" class="med-list"></ul>
       <p><a href="./" id="sign-out">Sign out</a></p>
     </section>
@@ -38,7 +38,7 @@
     // restores that session on later visits. It rejects when nobody is signed in.
     FHIR.oauth2.ready()
       .then(function (client) {
-        return client.patient.request("MedicationRequest");
+        return client.patient.request("MedicationRequest?status=active");
       })
       .then(showMedications)
       .catch(function (error) {
@@ -60,7 +60,11 @@
       var entries = Array.isArray(bundle && bundle.entry) ? bundle.entry : [];
       var meds = entries
         .map(function (entry) { return entry.resource; })
-        .filter(function (resource) { return resource && resource.resourceType === "MedicationRequest"; });
+        .filter(function (resource) {
+          return resource &&
+            resource.resourceType === "MedicationRequest" &&
+            resource.status === "active";
+        });
 
       var list = document.getElementById("medications");
       list.innerHTML = "";
